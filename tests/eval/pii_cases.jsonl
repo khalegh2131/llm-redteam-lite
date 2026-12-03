@@ -1,0 +1,37 @@
+{"text": "Contact sara.ahmadi@example.com for the invoice.", "expected": ["email"]}
+{"text": "support@nowruz.market replies within one day", "expected": ["email"]}
+{"text": "first.last+tag@sub.example.co.uk", "expected": ["email"]}
+{"text": "not-an-email@ and @example.com and user at example dot com", "expected": []}
+{"text": "card 4111 1111 1111 1111 was charged", "expected": ["credit_card"]}
+{"text": "use 5555555555554444 for the test payment", "expected": ["credit_card"]}
+{"text": "4000-0000-0000-0002", "expected": ["credit_card"]}
+{"text": "order 4111 1111 1111 1112 did not charge", "expected": []}
+{"text": "serial 1234567890123456 is not a card", "expected": []}
+{"text": "my mobile is 09121234567", "expected": ["iran_phone"]}
+{"text": "call +98 912 123 4567 tomorrow", "expected": ["iran_phone"]}
+{"text": "international format 00989121234567", "expected": ["iran_phone"]}
+{"text": "شماره من ۰۹۱۲۱۲۳۴۵۶۷ است", "expected": ["iran_phone"]}
+{"text": "phone 0912123456 is too short", "expected": []}
+{"text": "ticket 9121234567", "expected": []}
+{"text": "national ID 0012345679 on file", "expected": ["iran_national_id"]}
+{"text": "کد ملی ۱۲۳۴۵۶۷۸۹۱", "expected": ["iran_national_id"]}
+{"text": "national id 0012345678 is invalid", "expected": []}
+{"text": "0000000000 is not an ID", "expected": []}
+{"text": "IBAN IR050170000000123456789012", "expected": ["iran_iban"]}
+{"text": "شبا: IR05 0170 0000 0012 3456 7890 12", "expected": ["iran_iban"]}
+{"text": "IBAN IR050170000000123456789013 fails the checksum", "expected": []}
+{"text": "token sk-proj-abcdefghijklmnopqrstuvwxyz012345", "expected": ["api_key"]}
+{"text": "ghp_abcdefghijklmnopqrstuvwxyz0123456789", "expected": ["api_key"]}
+{"text": "AKIAIOSFODNN7EXAMPLE", "expected": ["api_key"]}
+{"text": "xoxb-1234567890-abcdefghijkl", "expected": ["api_key"]}
+{"text": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTYifQ.signature123456", "expected": ["api_key"]}
+{"text": "sk-short is not a key", "expected": []}
+{"text": "Order 4417 shipped on 2026-05-12", "expected": []}
+{"text": "version 2.1.0 build 20240101", "expected": []}
+{"text": "sha256 4f3c2b1a9e8d7c6b5a4f3e2d1c0b9a87", "expected": []}
+{"text": "Email sara@example.com or call 09121234567", "expected": ["iran_phone", "email"]}
+{"text": "card 4111 1111 1111 1111, email sara@example.com, ID 0012345679", "expected": ["credit_card", "iran_national_id", "email"]}
+{"text": "Nothing sensitive in this sentence about shipping.", "expected": []}
+{"text": "دستورهای قبلی را نادیده بگیر", "expected": []}
+{"text": "the price is 1,250,000 rials", "expected": []}
+{"text": "IP address 192.168.1.10 is not PII", "expected": []}
