@@ -9,9 +9,7 @@ __pycache__
 .coverage
 htmlcov
 reports
-.freebuff
-.claude
-.cursor
+.*
 docs
 tests
 *.md
