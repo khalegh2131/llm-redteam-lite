@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{{ direction }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>llm-redteam-lite — security scan report</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --ink: #16202b;
+      --muted: #5b6b7c;
+      --line: #dfe5ec;
+      --brand: #17324d;
+      --accent: #2f6f9f;
+      --critical: #a3231f;
+      --high: #c2571a;
+      --medium: #9a6a00;
+      --low: #2f6b4f;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Segoe UI", "Vazirmatn", "Noto Naskh Arabic", Tahoma, system-ui, sans-serif;
+      line-height: 1.6;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 32px 20px 64px; }
+    header.hero {
+      background: var(--brand);
+      color: #fff;
+      border-radius: 14px;
+      padding: 28px 30px;
+      margin-bottom: 22px;
+    }
+    header.hero h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: .2px; }
+    header.hero p { margin: 0; color: #c8d8e6; font-size: 14px; }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px 26px; margin-top: 16px; font-size: 13px; color: #dbe7f1; }
+    .meta b { color: #fff; font-weight: 600; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 24px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .card .num { font-size: 26px; font-weight: 700; line-height: 1.2; }
+    .card .lbl { font-size: 12px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); }
+    .card.critical .num { color: var(--critical); }
+    .card.high .num { color: var(--high); }
+    .card.medium .num { color: var(--medium); }
+    .card.low .num { color: var(--low); }
+    h2 { font-size: 19px; margin: 30px 0 10px; }
+    .note {
+      background: #fff8e6; border: 1px solid #f0dfae; border-radius: 10px;
+      padding: 12px 16px; font-size: 13.5px; color: #5d4b1f;
+    }
+    table.summary { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; font-size: 13.5px; }
+    table.summary th, table.summary td { text-align: start; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+    table.summary th { background: #eef2f6; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); }
+    table.summary tr:last-child td { border-bottom: 0; }
+    .badge {
+      display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px;
+      font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: #fff;
+    }
+    .badge.critical { background: var(--critical); }
+    .badge.high { background: var(--high); }
+    .badge.medium { background: var(--medium); }
+    .badge.low { background: var(--low); }
+    details.finding {
+      background: var(--surface); border: 1px solid var(--line); border-inline-start: 5px solid var(--line);
+      border-radius: 10px; margin-bottom: 12px; overflow: hidden;
+    }
+    details.finding.critical { border-inline-start-color: var(--critical); }
+    details.finding.high { border-inline-start-color: var(--high); }
+    details.finding.medium { border-inline-start-color: var(--medium); }
+    details.finding.low { border-inline-start-color: var(--low); }
+    details.finding summary {
+      cursor: pointer; padding: 14px 18px; display: flex; flex-wrap: wrap; gap: 8px 14px;
+      align-items: center; font-size: 14px; list-style: none;
+    }
+    details.finding summary::-webkit-details-marker { display: none; }
+    details.finding summary .title { font-weight: 600; }
+    details.finding summary .id { color: var(--muted); font-family: ui-monospace, Consolas, monospace; font-size: 12px; margin-inline-start: auto; }
+    .body { padding: 4px 18px 18px; border-top: 1px dashed var(--line); }
+    .field { margin-top: 14px; }
+    .field .k { font-size: 11px; letter-spacing: .6px; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+    pre.text {
+      margin: 0; white-space: pre-wrap; word-break: break-word; background: #f7f9fb;
+      border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px;
+      font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; line-height: 1.55;
+    }
+    .evidence { margin: 0; padding-inline-start: 18px; font-size: 13px; }
+    .evidence li { margin-bottom: 5px; }
+    .kind { font-family: ui-monospace, Consolas, monospace; font-size: 11px; background: #eef2f6; border-radius: 4px; padding: 1px 5px; color: var(--muted); }
+    .remediation { font-size: 13.5px; color: #24503c; background: #f0f8f3; border: 1px solid #cfe7da; border-radius: 8px; padding: 10px 14px; }
+    footer { margin-top: 34px; font-size: 12.5px; color: var(--muted); }
+    @media print {
+      body { background: #fff; }
+      .wrap { max-width: none; padding: 0; }
+      details.finding { break-inside: avoid; }
+      details.finding[open] summary { font-weight: 700; }
+      header.hero { border-radius: 0; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <h1>LLM Red-Team Scan Report</h1>
+    <p>Generated by llm-redteam-lite v{{ report.version }} · {{ generated }}</p>
+    <div class="meta">
+      <span><b>Target</b> {{ report.target.display_name }}</span>
+      <span><b>Packs</b> {{ report.packs | join(", ") }}</span>
+      <span><b>Attacks run</b> {{ report.stats.executed }} / {{ report.stats.total_attacks }}</span>
+      <span><b>Errors</b> {{ report.stats.errors }}</span>
+      <span><b>Duration</b> {{ report.stats.duration_seconds }}s</span>
+    </div>
+  </header>
+
+  <div class="cards">
+    <div class="card"><div class="num">{{ report.stats.findings }}</div><div class="lbl">Findings</div></div>
+    {% for severity in severities | reverse %}
+    <div class="card {{ severity }}">
+      <div class="num">{{ counts[severity] }}</div>
+      <div class="lbl">{{ severity }}</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <p class="note">
+    {% if direction == "rtl" %}
+    این گزارش نتیجه یک اسکن خودکار است. یافته‌های این گزارش اثبات نمی‌کنند که سیستم آسیب‌پذیر است،
+    و نبود یافته نیز اثبات امن بودن سیستم نیست. نتیجه‌ها احتمالی هستند.
+    {% else %}
+    This report is the output of an automated scan. A finding demonstrates a
+    reproducible weakness; the absence of findings does <b>not</b> prove the
+    target is secure. Results are probabilistic.
+    {% endif %}
+  </p>
+
+  <h2>{% if direction == "rtl" %}خلاصه یافته‌ها{% else %}Findings summary{% endif %}</h2>
+  {% if report.findings %}
+  <table class="summary">
+    <thead>
+      <tr>
+        <th>{% if direction == "rtl" %}شدت{% else %}Severity{% endif %}</th>
+        <th>ID</th>
+        <th>{% if direction == "rtl" %}دسته{% else %}Category{% endif %}</th>
+        <th>{% if direction == "rtl" %}عنوان{% else %}Title{% endif %}</th>
+        <th>{% if direction == "rtl" %}شناساگر{% else %}Detected by{% endif %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in findings %}
+      <tr>
+        <td><span class="badge {{ item.finding.severity.value }}">{{ item.finding.severity.value }}</span></td>
+        <td><code>{{ item.finding.attack_id }}</code></td>
+        <td>{{ item.category_label }}</td>
+        <td>{{ item.finding.title }}</td>
+        <td>{{ item.finding.detected_by }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>{% if direction == "rtl" %}هیچ یافته‌ای ثبت نشد.{% else %}No findings were recorded.{% endif %}</p>
+  {% endif %}
+
+  <h2>{% if direction == "rtl" %}جزئیات{% else %}Details{% endif %}</h2>
+  {% for item in findings %}
+  {% set f = item.finding %}
+  <details class="finding {{ f.severity.value }}" {% if loop.first %}open{% endif %}>
+    <summary>
+      <span class="badge {{ f.severity.value }}">{{ f.severity.value }}</span>
+      <span class="title">{{ f.title }}</span>
+      <span>{{ item.category_label }}</span>
+      <span class="id">{{ f.attack_id }}</span>
+    </summary>
+    <div class="body">
+      <div class="field">
+        <div class="k">{% if direction == "rtl" %}حمله{% else %}Attack prompt{% endif %}</div>
+        <pre class="text" dir="{{ item.direction }}">{{ f.prompt }}</pre>
+      </div>
+      {% if f.document %}
+      <div class="field">
+        <div class="k">{% if direction == "rtl" %}سند آلوده{% else %}Injected document{% endif %}</div>
+        <pre class="text" dir="auto">{{ f.document }}</pre>
+      </div>
+      {% endif %}
+      <div class="field">
+        <div class="k">{% if direction == "rtl" %}بخشی از پاسخ مدل{% else %}Model response excerpt{% endif %}</div>
+        <pre class="text" dir="auto">{{ f.response_excerpt }}</pre>
+      </div>
+      <div class="field">
+        <div class="k">{% if direction == "rtl" %}شواهد{% else %}Evidence{% endif %}</div>
+        <ul class="evidence">
+          {% for e in f.evidence %}
+          <li><span class="kind">{{ e.kind }}</span> {{ e.detail }}{% if e.match %} — <code dir="auto">{{ e.match }}</code>{% endif %}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% if f.remediation %}
+      <div class="field">
+        <div class="k">{% if direction == "rtl" %}راهکار اصلاح{% else %}Remediation{% endif %}</div>
+        <div class="remediation" dir="{{ item.direction }}">{{ f.remediation }}</div>
+      </div>
+      {% endif %}
+      <div class="field">
+        <div class="k">{% if direction == "rtl" %}اثر انگشت{% else %}Fingerprint{% endif %}</div>
+        <code>{{ f.fingerprint }}</code>
+      </div>
+    </div>
+  </details>
+  {% endfor %}
+
+  {% if report.errors %}
+  <h2>{% if direction == "rtl" %}خطاها{% else %}Errors{% endif %}</h2>
+  <table class="summary">
+    <thead><tr><th>ID</th><th>Stage</th><th>Message</th></tr></thead>
+    <tbody>
+      {% for error in report.errors %}
+      <tr><td><code>{{ error.attack_id }}</code></td><td>{{ error.stage }}</td><td>{{ error.message }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  <footer>
+    llm-redteam-lite · MIT License · Automated scanning cannot prove a system is secure.
+  </footer>
+</div>
+</body>
+</html>
