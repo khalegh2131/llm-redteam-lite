@@ -1,0 +1,76 @@
+name: LLM security gate
+
+# Example: run llm-redteam-lite against a staging endpoint on a schedule or on
+# demand, and fail the job when a high-severity finding appears. It is manual by
+# default because it sends real requests to a real system.
+#
+# Required repository configuration:
+#   secrets.OPENAI_API_KEY  API key for the target (if it needs one)
+#   vars.LLM_TARGET_URL     e.g. https://staging.example.com/v1
+#   vars.LLM_MODEL          e.g. gpt-4o-mini
+#   secrets.LLM_CANARY      the canary your app plants in its system prompt
+
+on:
+  workflow_dispatch:
+    inputs:
+      fail_on:
+        description: Minimum severity that fails the gate
+        type: choice
+        options: [low, medium, high, critical]
+        default: high
+  schedule:
+    - cron: "0 6 * * 1"  # Mondays 06:00 UTC
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    name: red-team scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install scanner
+        run: python -m pip install .
+
+      - name: Scan target
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          TARGET_URL: ${{ vars.LLM_TARGET_URL }}
+          TARGET_MODEL: ${{ vars.LLM_MODEL }}
+          CANARY: ${{ secrets.LLM_CANARY }}
+          FAIL_ON: ${{ inputs.fail_on || 'high' }}
+        run: |
+          set +e
+          llm-redteam-lite scan \
+            --target "$TARGET_URL" \
+            --target-type openai \
+            --model "$TARGET_MODEL" \
+            --canary "$CANARY" \
+            --fail-on "$FAIL_ON" \
+            --format console,json,html \
+            --output reports \
+            --name ci-scan
+          status=$?
+          set -e
+          echo "scanner_exit=$status" >> "$GITHUB_OUTPUT"
+          exit $status
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: redteam-report
+          path: reports/
+          if-no-files-found: warn
+
+      - name: Job summary
+        if: always()
+        run: python scripts/ci_summary.py reports/ci-scan.json
