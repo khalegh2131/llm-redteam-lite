@@ -65,6 +65,7 @@ llm_redteam_lite = ["templates/*.j2"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 asyncio_mode = "auto"
 addopts = "-q"
 filterwarnings = ["error::DeprecationWarning:llm_redteam_lite.*"]

@@ -27,6 +27,9 @@ permissions:
 jobs:
   scan:
     name: red-team scan
+    # Skip the scheduled run until a target is configured, so a fresh clone does
+    # not show a red build every Monday.
+    if: vars.LLM_TARGET_URL != ''
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
