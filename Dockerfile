@@ -11,7 +11,7 @@ WORKDIR /app
 COPY pyproject.toml README.md LICENSE ./
 COPY src ./src
 COPY attacks ./attacks
-RUN pip install --no-cache-dir .
+RUN pip install --no-cache-dir ".[demo]"
 
 COPY examples ./examples
 COPY scripts ./scripts
