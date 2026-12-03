@@ -1,0 +1,12 @@
+# Keep the default gitleaks rules and ignore only the synthetic secrets that
+# the PII detector tests use as inputs. They are deliberately fake strings,
+# not credentials, and removing them would weaken the tests.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Synthetic secrets in detector test fixtures"
+paths = [
+  '''tests/eval/pii_cases\.jsonl''',
+  '''tests/test_pii\.py''',
+]
