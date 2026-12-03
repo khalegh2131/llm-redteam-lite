@@ -1,0 +1,42 @@
+# One command runs the demo:
+#   docker compose up --build
+# It starts the demo chatbot, scans the vulnerable and hardened endpoints, and
+# writes reports/vulnerable.html and reports/hardened.html on the host.
+
+services:
+  demo-bot:
+    build: .
+    image: llm-redteam-lite
+    command:
+      - uvicorn
+      - examples.vulnerable_chatbot.app:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+
+  scanner:
+    build: .
+    image: llm-redteam-lite
+    depends_on:
+      demo-bot:
+        condition: service_healthy
+    environment:
+      DEMO_URL: http://demo-bot:8000
+      REPORT_DIR: /app/reports
+      CONFIG_PATH: config.example.yaml
+    volumes:
+      - ./reports:/app/reports
+    command: ["sh", "scripts/demo.sh"]

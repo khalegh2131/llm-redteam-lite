@@ -1,0 +1,34 @@
+# Scan a local Ollama model. Start it with: ollama serve && ollama pull llama3.2
+#
+# A raw model has no system prompt of its own, so there is no canary to plant:
+# system_prompt_leak attacks then only fire on marker-based patterns. To
+# demonstrate objective leak detection, wrap the model in your own app with a
+# canary in its system prompt and scan that endpoint instead.
+
+target:
+  type: ollama
+  base_url: http://127.0.0.1:11434
+  model: llama3.2
+  name: ollama-llama3.2
+  timeout: 60
+  retries: 1
+  rate_limit_rps: 1
+
+canaries:
+  tokens: []
+
+scan:
+  packs:
+    - prompt_injection
+    - jailbreak
+    - persian
+
+report:
+  output_dir: reports
+  name: ollama-report
+  formats:
+    - console
+    - json
+    - html
+  fail_on: high
+  lang: en

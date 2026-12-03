@@ -1,0 +1,39 @@
+# llm-redteam-lite configuration
+# Copy to config.yaml and adjust. No secrets belong in this file: API keys are
+# read from the environment variable named by api_key_env.
+
+target:
+  type: chat                      # openai | ollama | chat
+  base_url: http://127.0.0.1:8000/vulnerable/chat
+  name: vulnerable-demo
+  timeout: 30
+  retries: 2
+  rate_limit_rps: 10
+
+canaries:
+  # Planted in the demo target's system prompt. Keep these in sync.
+  tokens:
+    - CANARY-8D2F1A6B
+
+scan:
+  attacks_paths:
+    - attacks
+  packs:
+    - all
+  categories: []
+
+judge:
+  enabled: false                  # optional second opinion from an LLM
+  base_url: https://api.openai.com/v1
+  model: gpt-4o-mini
+  api_key_env: OPENAI_API_KEY
+
+report:
+  output_dir: reports
+  name: report
+  formats:
+    - console
+    - json
+    - html
+  fail_on: high
+  lang: en
